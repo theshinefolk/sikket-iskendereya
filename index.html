@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Sikket Iskendereya</title>
+<meta name="claude:search" content="A realistic 3D taxi driving game for phones on the real roads between Kafr El Sheikh, Baltim, Rashid and Alexandria in Egypt. Pick a start and destination on the map, follow the turn-by-turn route, carry passengers for fares, switch cars, and drive from outside or inside the car. Arabic and English text.">
 <meta name="claude:search" content="A 3D driving game for phones, set on the road from Kafr El Sheikh through Rashid and along the Mediterranean to Alexandria. It uses the real street network of the four towns with a map, a destination picker, turn-by-turn directions and real places.  The player picks a taxi, a ride-hail sedan or a microbus, collects fares, overtakes traffic from dawn into night, can switch to an inside-the-car view, and plays their own music files. Taxi game, racing game, Egyptian road trip, endless-style driving with a best score.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -368,6 +369,13 @@ input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;ba
 @media (orientation:landscape){#mpan{padding-top:calc(var(--st) + 6px)}.mpg{margin-top:5px}.end,#mpan input[type=search]{height:33px}#mpan input[type=search]{font-size:16px}#mvia bdi{display:none}#mvia button{min-height:30px}.mfoot{gap:4px;padding-top:5px}.mbtn .mini{min-height:36px}.prow{min-height:38px}.ghead{padding:3px 2px}}
 @media (orientation:landscape) and (max-height:350px){.end,#mpan input[type=search]{height:29px}#mpan{padding-top:4px}.ends{gap:4px 6px}.mbtn .mini{min-height:32px;font-size:12.5px;padding:0}#msum{font-size:12px;line-height:1.2}}
 @media (orientation:portrait){.cock .pedal::after,.cock #horn::after{inset:-2px -2px -12px}}
+/* the name screen sits at the top so the keyboard never covers it */
+#who{z-index:8;background:#14100be8;display:flex;justify-content:center;align-items:flex-start;padding:calc(var(--st) + 16px) max(var(--sr),18px) 0 max(var(--sl),18px)}#who[hidden]{display:none}
+#wform{width:min(520px,100%);display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:8px 10px}#wform h2{grid-column:1/3;margin:0;font:900 30px/1.4 var(--ar)}
+#wname{height:56px;border:0;border-radius:12px;padding:0 16px;background:#ffffff1c;box-shadow:inset 0 0 0 1.5px #ffffff50;color:var(--ink);font:700 22px var(--ar);text-align:right;outline:0;min-width:0;width:100%;-webkit-user-select:text;user-select:text;pointer-events:auto}#wname:focus{box-shadow:inset 0 0 0 2.5px var(--amber)}
+#wgo{height:56px;margin:0;font:900 24px/1 var(--ar)}#wnote{grid-column:1/3;margin:0;color:var(--dim);font:500 14px/1.5 var(--ar)}#werr:empty{display:none}#werr{grid-column:1/3;margin:0;min-height:22px;color:#ff9d84;font:600 15px/1.5 var(--ar)}
+.phead{display:flex;align-items:center;justify-content:space-between;gap:12px}.phead h2{flex:none}#pname{display:flex;align-items:baseline;justify-content:flex-end;gap:8px;min-width:0;min-height:44px;direction:rtl;align-items:center}#pname bdi{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:800 20px/1.6 var(--ar);color:#ffc36b}#pname small{flex:none;font:600 13px/1.6 var(--ar);color:var(--dim);text-decoration:underline;text-underline-offset:3px}
+@media (orientation:portrait){#who{padding-top:calc(var(--st) + 9vh)}#wform{grid-template-columns:minmax(0,1fr)}#wform h2,#werr,#wnote{grid-column:1}#wform h2{font-size:34px}#wgo{height:62px;font-size:26px}}
 </style>
 </head>
 <body>
@@ -403,6 +411,9 @@ input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;ba
   <div id="mapbox"><canvas id="mapcv" aria-label="Street map. Drag to move, pinch to zoom, tap a place to choose it"></canvas><div id="cross"></div><div class="mz"><button id="mzi" aria-label="Zoom in">+</button><button id="mzo" aria-label="Zoom out">−</button><button id="mfit" aria-label="Show the whole route"><svg viewBox="0 0 24 24" width="22" height="22" style="display:block;margin:auto" fill="none" stroke="#f4ead2" stroke-width="2.4" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div><button id="mfold" aria-label="Hide the list, show the whole map" aria-expanded="true"><svg viewBox="0 0 24 24" fill="none" stroke="#f4ead2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="osm">Streets © OpenStreetMap contributors</div></div>
 </div>
 <div id="arrive" class="screen over" hidden><div><h2 lang="ar" dir="rtl" style="text-align:left"><span>وصلت</span> <bdi id="arrN"></bdi></h2><p id="arrS"></p><div id="arrGo"></div><div class="two"><button class="act main" id="arrMap">Choose on the map</button><button class="act" id="arrEnd">Finish the shift</button></div></div></div>
+<div id="who" class="screen" lang="ar" dir="rtl" hidden><form id="wform" novalidate>
+  <h2><label for="wname">اكتب اسمك</label></h2><input id="wname" type="text" dir="auto" maxlength="20" autocomplete="given-name" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-describedby="werr"><button class="act main" id="wgo" type="submit">ابدأ</button><p id="werr" role="alert"></p><p id="wnote" hidden>اسمك ووقت اللعب ونوع موبايلك بيتبعتوا لصاحب اللعبة.</p>
+</form></div>
 <div id="menu" class="screen" hidden>
   <div><h1 lang="ar" dir="rtl">سكّة إسكندرية</h1><p>The real streets from Kafr El Sheikh to Alexandria. Pick where to go, follow the arrow, take fares.</p><button id="mtrip"><i></i><bdi id="mtA"></bdi><i class="b"></i><bdi id="mtB"></bdi><span>Change trip on the map</span></button></div>
   <div id="cars">
@@ -410,7 +421,7 @@ input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;ba
   <button id="sound2">Sound on</button>
 </div>
 <div id="paused" class="screen over" hidden><div>
-  <div class="acts"><h2 lang="ar">استراحة</h2><p id="pstat"></p><button class="act main" id="resume">Keep driving</button><div class="two"><button class="act" id="openmap">Map</button><button class="act" id="openm">Music</button></div><div class="two"><button class="act" id="sound1">Sound on</button><button class="act" id="radio1">Radio on</button></div><div class="two"><button class="act" id="again1">Restart</button><button class="act" id="shift">Finish shift</button></div><button class="act" id="quit1" style="min-height:42px">Main menu</button></div>
+  <div class="acts"><div class="phead"><h2 lang="ar">استراحة</h2><button id="pname" lang="ar"><bdi></bdi><small>تغيير</small></button></div><p id="pstat"></p><button class="act main" id="resume">Keep driving</button><div class="two"><button class="act" id="openmap">Map</button><button class="act" id="openm">Music</button></div><div class="two"><button class="act" id="sound1">Sound on</button><button class="act" id="radio1">Radio on</button></div><div class="two"><button class="act" id="again1">Restart</button><button class="act" id="shift">Finish shift</button></div><button class="act" id="quit1" style="min-height:42px">Main menu</button></div>
   <div class="gar"><h3>Garage <bdi>الجراج</bdi></h3><div id="garage"></div><canvas id="bigmap" aria-label="Map of the real route"></canvas></div>
 </div></div>
 <div id="media" class="screen over" hidden><div>
@@ -426,6 +437,8 @@ input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;ba
 <div id="load" class="screen over"><h1 lang="ar">سكّة إسكندرية</h1><div class="b"><i id="lb"></i></div><p id="lt">Laying the road</p></div>
 <script>
 'use strict';
+const DB_URL = 'https://nchypfulyoepxjoahlqu.supabase.co/rest/v1/game_entries';
+const DB_KEY = 'sb_publishable_MpggHu5LMO0de8kPl4qTpQ_3trRw2gQ';
 (() => {
 /* ---------- the real map: OpenStreetMap streets supplied for this game, snapped into one graph ----------
    nodes: [lon, lat, light]   whole numbers: (lon - 29.8) * 100000, (lat - 31) * 100000. light = 1 where a signal is mapped.
@@ -2592,13 +2605,29 @@ function frame(t) {
 }
 /* winter damp: puddles by the sea at dusk and after, and on the delta roads at first light */
 const wetness = (s, p) => clamp((legAt(s) > 2 ? .10 : 0) + .85 * smooth(.62, .78, p) * (1 - smooth(1.0, 1.05, p)) * (legAt(s) === 1 ? .55 : 1), 0, .9);
-function start(kind) { prevCar = kind; clearInput(); newRun(kind); Trip.from = MapUI.from; Trip.to = MapUI.to; Trip.via = MapUI.via; const a = pointOf(Trip.from), b = pointOf(Trip.to); Trip.end = b; Trip.legs = planTrip(a, b, Trip.via); enterTrack(Trip.legs); G.v = 6; ui.reset(); ui.trip(); ui.hint();  $('arrive').hidden = true; $('menu').hidden = true; $('end').hidden = true; $('paused').hidden = true; $('hud').hidden = false; mode = 'play'; Snd.init(); checkTurn(); lastT = performance.now(); quality.hold = 30; }
+function start(kind) { logPlay(Who.name); prevCar = kind; clearInput(); newRun(kind); Trip.from = MapUI.from; Trip.to = MapUI.to; Trip.via = MapUI.via; const a = pointOf(Trip.from), b = pointOf(Trip.to); Trip.end = b; Trip.legs = planTrip(a, b, Trip.via); enterTrack(Trip.legs); G.v = 6; ui.reset(); ui.trip(); ui.hint();  $('arrive').hidden = true; $('menu').hidden = true; $('end').hidden = true; $('paused').hidden = true; $('hud').hidden = false; mode = 'play'; Snd.init(); checkTurn(); lastT = performance.now(); quality.hold = 30; }
+/* ---------- who played: one POST for a name, on its first start ----------
+   Nothing is sent until DB_KEY is filled in. A name is ticked off once the table has accepted it, so it is never sent twice. */
+const LOG_ON = !!DB_KEY && !DB_KEY.startsWith('__'); let logTried = '';
+function logPlay(name) {
+  if (!LOG_ON || !name || name === logTried || name === store.get('sent', '')) return; logTried = name;
+  fetch(DB_URL, { method: 'POST', headers: { 'apikey': DB_KEY, 'Authorization': 'Bearer ' + DB_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }, body: JSON.stringify({ name, ua: navigator.userAgent.slice(0, 120) }) }).then(r => { if (r.ok) store.set('sent', name); }).catch(() => {});
+}
+/* ---------- who is driving: asked once, kept on this phone ---------- */
+const Who = {
+  name: '',
+  tidy: t => String(t || '').replace(/\s+/g, ' ').trim().slice(0, 20),
+  init() { this.set(store.get('name', '')); $('wnote').hidden = !LOG_ON; $('wform').addEventListener('submit', e => { e.preventDefault(); const n = this.tidy($('wname').value); if (!n) { $('werr').textContent = 'اكتب اسمك الأول'; $('wname').focus(); return; } Snd.init(); store.set('name', n); this.set(n); this.close(); }); $('wname').addEventListener('input', () => { $('werr').textContent = ''; }); $('pname').addEventListener('click', () => { $('paused').hidden = true; this.open(); }); },
+  set(n) { this.name = this.tidy(n); $('pname').firstElementChild.textContent = this.name; },
+  open() { $('wname').value = this.name; $('werr').textContent = ''; $('who').hidden = false; },
+  close() { $('wname').blur(); scrollTo(0, 0); $('who').hidden = true; if (mode === 'paused') $('paused').hidden = turned; else $('menu').hidden = false; },
+};
 let mediaFrom = '';
 function openMedia() { mediaFrom = mode; if (mode === 'play') { pause(); $('paused').hidden = true; } else if (mode === 'paused') $('paused').hidden = true; Media.draw(); $('media').hidden = false; $('media').scrollTop = 0; }
 function setView(v) { cockpit = v; store.set('cockpit', v); $('hud').classList.toggle('cock', v); dock(v); $('view').setAttribute('aria-label', v ? 'Outside view' : 'Inside view'); Media.draw(); ui.mapT = 0; }
 function toMenu() { mode = 'menu'; $('arrive').hidden = true; menuTrack(); G = null; clearInput(); Snd.quiet(); ui.menu(); $('hud').hidden = true; $('end').hidden = true; $('paused').hidden = true; $('menu').hidden = false; }
 function pause() { if (mode !== 'play') return; mode = 'paused'; ui.cards('garage', G.kind); $('pstat').textContent = `${egp(G.cash)} EGP in your pocket. Fuel ${Math.round(G.fuel * 100)}%, car ${Math.max(0, Math.round(100 - G.dmg))}%`; clearInput(); Snd.quiet(); setTimeout(() => { if (mode === 'paused') Snd.sleep(); }, 200); $('paused').hidden = turned; $('paused').scrollTop = 0; { const me = meNow(), cv = $('bigmap'), g0 = geoAt(G.s), g1 = geoAt(ROUTE), a = toM(g0[0], g0[1]), b = toM(g1[0], g1[1]), w = cv.clientWidth || 300, h = cv.clientHeight || 110; drawNet(cv, { x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2, k: clamp(Math.min((w - 60) / (Math.abs(a[0] - b[0]) + 1), (h - 46) / (Math.abs(a[1] - b[1]) + 1)), .0018, .12), route: TRK.legs.concat(TRK.next || []), me }); } }
-function resume() { if (mode !== 'paused' || MapUI.open) return; $('paused').hidden = true; $('media').hidden = true; mode = 'play'; Snd.wake(); lastT = performance.now(); quality.hold = 30; }
+function resume() { if (mode !== 'paused' || MapUI.open || !$('who').hidden) return; $('paused').hidden = true; $('media').hidden = true; mode = 'play'; Snd.wake(); lastT = performance.now(); quality.hold = 30; }
 let uprightOK = false, turned = false;
 function checkTurn() { const touch = matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 0, need = touch && VH > VW && !uprightOK && mode !== 'load'; if (need === turned) return; turned = need; $('turn').hidden = !need; if (need) { pause(); $('paused').hidden = $('media').hidden = true; } else if (mode === 'paused') resume(); }
 
@@ -2629,14 +2658,14 @@ function dock(v) { const S = $('strip'), H = $('hud'); for (const id of ['wheel'
 /* ---------- boot, in slices so the bar moves ---------- */
 const nap = () => new Promise(r => setTimeout(r, 0)); const prog = (v, t) => { $('lb').style.transform = `scaleX(${v})`; if (t) $('lt').textContent = t; };
 async function boot() {
-  Snd.on = store.get('sound', true) !== false; Snd.musicOn = store.get('radio', true) !== false; ui.build(); ui.sound(); bindInput(); Media.setVol(store.get('vol', .85)); setView(store.get('cockpit', false) === true); const cv = $('gl'); R3 = new Renderer(cv); cv.addEventListener('webglcontextlost', e => { e.preventDefault(); pause(); }); cv.addEventListener('webglcontextrestored', () => location.reload());
+  Snd.on = store.get('sound', true) !== false; Snd.musicOn = store.get('radio', true) !== false; ui.build(); ui.sound(); bindInput(); Who.init(); Media.setVol(store.get('vol', .85)); setView(store.get('cockpit', false) === true); const cv = $('gl'); R3 = new Renderer(cv); cv.addEventListener('webglcontextlost', e => { e.preventDefault(); pause(); }); cv.addEventListener('webglcontextrestored', () => location.reload());
   await nap(); R3.buildPrograms(); R3.initTextures(); R3.initShadow(); R3.initSprites(700); prog(.12, 'Painting the Delta'); await nap();
   let tm = performance.now(); for (let i = 0; i < TEXDEF.length; i++) { R3.uploadLayer(i); if (performance.now() - tm > 60) { prog(.12 + .4 * i / TEXDEF.length); await nap(); tm = performance.now(); } } R3.finishTextures();
   prog(.54, 'Reading the map'); await nap(); MapUI.init(); MapUI.via = MapUI.via || 'coast'; prog(.6, 'Building the villages'); await nap();
   const dyn = new Set(['taxi', 'sedan', 'cab', 'goat', 'buffalo', 'p_robe', 'p_abaya', 'p_lad', 'w_robe', 'w_abaya', 'w_lad', 'cone', 'barrel', 'tlens', 'fxblob', 'fxpool', 'fxring', 'fxcol', 'fxbeam', ...Object.values(KIND).map(k => k.m)]), only = new Set(['taxi', 'sedan', 'cab', 'goat', 'cone', 'barrel', 'tlens', 'beetlorry', 'moto', 'cart']), names = Object.keys(MESH); tm = performance.now();
   for (let i = 0; i < names.length; i++) { const n = names[i]; if (n.startsWith('in_') || n === 'wheelIn') continue; const g = MESH[n](), o = { far: FAR[n] || 640, shadow: !NOSHADOW.has(n) && !n.startsWith('fx'), pass: CUTS.has(n) ? 'cut' : n.startsWith('fx') ? 'fx' : 'mesh' }; if (!only.has(n) && !n.startsWith('fx')) { R3.addMesh(n, g, o); R3.meshes[n].static = true; R3.meshes[n].ss = []; } if (dyn.has(n)) R3.addMesh(n + DYN, g, { ...o, far: 700, dyn: n === 'fxblob' ? 90 : n === 'cone' ? 60 : 40 }); if (performance.now() - tm > 60) { prog(.66 + .34 * i / names.length); await nap(); tm = performance.now(); } }
   R3.addMesh('wheelIn', MESH.wheelIn(), { dyn: 1, pass: 'cabin', shadow: false }); for (const k of Object.keys(CAR)) { const zc = CAB[k].f0 - .1; MB.keep = t => t.p.every(p => p[2] > zc); const hood = MESH[CAR[k].mesh](); MB.keep = null; R3.addMesh('hood_' + CAR[k].mesh, hood, { dyn: 1, pass: 'cabin', shadow: false }); }
-  skid.init(); resize(); prog(.96, 'Laying the road'); await nap(); menuTrack(); prog(1, 'Ready'); mode = 'menu'; ui.menu(); $('menu').hidden = false; checkTurn(); lastT = performance.now(); raf = requestAnimationFrame(frame); $('load').style.opacity = 0; setTimeout(() => { $('load').hidden = true; }, 420);
+  skid.init(); resize(); prog(.96, 'Laying the road'); await nap(); menuTrack(); prog(1, 'Ready'); mode = 'menu'; ui.menu(); if (Who.name) $('menu').hidden = false; else Who.open(); checkTurn(); lastT = performance.now(); raf = requestAnimationFrame(frame); $('load').style.opacity = 0; setTimeout(() => { $('load').hidden = true; }, 420);
 }
 boot().catch(e => { $('lt').textContent = String(e && e.message) === 'webgl2' ? 'This game needs WebGL 2. On iPhone that means iOS 15 or newer.' : 'The road could not be built on this device. Reload to try again.'; if (e && e.message !== 'webgl2') console.error(e); });
 })();
